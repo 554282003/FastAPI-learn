@@ -11,6 +11,6 @@ def get_health():
 }
 
 @app.post("/tasks", response_model=TaskResponse)
-def get_tasks(task: TaskCreate):
-    Task = task.model_dump()
-    return Task
+def create_tasks(task: TaskCreate):
+    task_data = task.model_dump()
+    return task_data
