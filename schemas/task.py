@@ -1,7 +1,5 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
-class BaseTask(BaseModel):
-    pass
 
 class TaskCreate(BaseModel):
     title: str
