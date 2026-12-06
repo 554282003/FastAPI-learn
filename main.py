@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from schemas.task import TaskResponse , TaskCreate
 
 app = FastAPI()
 
@@ -8,3 +9,8 @@ def get_health():
     "status": "healthy",
     "message": "Task Manager API is running"
 }
+
+@app.post("/tasks", response_model=TaskResponse)
+def get_tasks(task: TaskCreate):
+    Task = task.model_dump()
+    return Task
