@@ -3,11 +3,11 @@ from pydantic import BaseModel, Field
 class BaseTask(BaseModel):
     pass
 
-class TaskResponse(BaseTask):
+class TaskCreate(BaseModel):
     title: str
     description: str
-    completed: bool 
+    completed: bool = False
 
 
-class TaskCreate(TaskResponse): # both are same so for now using this
-    pass 
+class TaskResponse(TaskCreate):
+    id: int
