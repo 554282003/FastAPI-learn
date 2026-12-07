@@ -2,10 +2,17 @@ from fastapi import FastAPI, HTTPException , Depends
 from starlette import status
 from sqlalchemy.orm import Session
 from schemas.task import TaskResponse, TaskCreate
+from schemas.user import UserCreate, UserLogin , UserResponse , Token
 from database import Base, get_db , engine
 from models.task import Task
+from models.user import User
 from sqlalchemy import select
-app = FastAPI()
+from fastapi.security import  OAuth2PasswordRequestForm
+from auth import hashed_password
+from typing import Annotated
+from auth import verify_password , create_token , CurrentUser
+
+app = FastAPI() 
 
 Base.metadata.create_all(bind=engine)
 
@@ -72,3 +79,32 @@ def delete_task(task_id: int , db: Session = Depends(get_db)):
     db.delete(task_exist)
     db.commit()
     return
+
+@app.post("/create-user", response_model=UserCreate)
+def create_user(user: UserCreate , db: Session = Depends(get_db)):
+    result = db.execute(
+        select(User).where(
+            (User.email == user.email) | (User.username == user.username)
+        )
+    )
+    existing_user = result.scalars().first()
+    if existing_user:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST , detail="USer already exist")
+    new_user = User(username= user.username,email=user.email,password = hashed_password(user.password))
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
+
+@app.post("/token",response_model=Token)
+def get_access_token(formData: Annotated[OAuth2PasswordRequestForm , Depends()] , db: Annotated[Session,Depends(get_db)]):
+    result = db.execute(select(User).where(User.username == formData.username))
+    user = result.scalers().first()
+    if not user or not verify_password(formData.password,user.password):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED , detail="Incorrect email or password")
+    access_token = create_token(data={"sub":str(user.id)})
+    return Token(access_token=access_token , token_type="bearer")
+
+@app.get("/me")
+def get_current_user(currentuser: CurrentUser):
+   return currentuser
