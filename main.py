@@ -9,16 +9,6 @@ app = FastAPI()
 
 Base.metadata.create_all(bind=engine)
 
-def get_id():
-    start = 1
-    while True:
-        yield start
-        start += 1
-
-
-id_generator = get_id()
-
-
 @app.get("/health")
 def get_health():
     return {
@@ -27,7 +17,7 @@ def get_health():
     }
 
 
-@app.post("/tasks", response_model=TaskResponse)
+@app.post("/tasks", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
 def create_task(task: TaskCreate, db: Session = Depends(get_db)):
     task_data = Task(
         title = task.title,
@@ -35,6 +25,7 @@ def create_task(task: TaskCreate, db: Session = Depends(get_db)):
         completed = task.completed)
     db.add(task_data)
     db.commit()
+    db.refresh(task_data)
     return task_data
 
 
@@ -47,8 +38,7 @@ def get_tasks(db:Session = Depends(get_db)):
 
 @app.get("/tasks/{task_id}", response_model=TaskResponse)
 def get_task_by_id(task_id: int , db: Session = Depends(get_db)):
-    result = db.execute(select(Task).where(Task.id == task_id))
-    task_exist = result.scalars().first()
+    task_exist = db.get(Task, task_id)
     if task_exist:
         return task_exist
     raise HTTPException(
@@ -58,8 +48,7 @@ def get_task_by_id(task_id: int , db: Session = Depends(get_db)):
 
 @app.put("/tasks/{task_id}", response_model=TaskResponse,status_code=status.HTTP_200_OK)
 def update_task(task_id: int , task : TaskCreate , db: Session = Depends(get_db)):
-    result = db.execute(select(Task).where(Task.id == task_id))
-    task_exist = result.scalars().first()
+    task_exist = db.get(Task, task_id)
     if not task_exist:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -74,8 +63,7 @@ def update_task(task_id: int , task : TaskCreate , db: Session = Depends(get_db)
         
 @app.delete("/tasks/{task_id}",status_code=status.HTTP_204_NO_CONTENT)
 def delete_task(task_id: int , db: Session = Depends(get_db)):
-    result = db.execute(select(Task).where(Task.id == task_id))
-    task_exist = result.scalars().first()
+    task_exist = db.get(Task, task_id)
     if not task_exist:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
