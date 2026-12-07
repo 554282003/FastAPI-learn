@@ -1,5 +1,4 @@
 from database import Base
-from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped , mapped_column
 
 class Task(Base):
@@ -9,4 +8,3 @@ class Task(Base):
     title: Mapped[str]
     description: Mapped[str]
     completed: Mapped[bool] = mapped_column(default=False)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
