@@ -1,5 +1,7 @@
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException
+from starlette import status
 from schemas.task import TaskResponse, TaskCreate
+
 
 app = FastAPI()
 
@@ -46,6 +48,29 @@ def get_task_by_id(task_id: int):
     for task in todo_tasks:
         if task["id"] == task_id:
             return task
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Task not found"
+    )
+
+@app.put("/tasks/{task_id}", response_model=TaskResponse,status_code=status.HTTP_201_CREATED)
+def update_task(task_id: int , task : TaskCreate):
+    for existing_task in todo_tasks:
+        if existing_task["id"] == task_id:
+            updated_task_data = task.model_dump()
+            existing_task.update(updated_task_data)
+            return existing_task
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Task not found"
+    )
+@app.delete("/tasks/{task_id}",status_code=status.HTTP_204_NO_CONTENT)
+def delete_task(task_id: int):
+    for existing_task in todo_tasks:
+        if existing_task["id"] == task_id:
+            todo_tasks.remove(existing_task)
+            return
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
