@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException , Depends
 from starlette import status
 from sqlalchemy.orm import Session
@@ -14,7 +16,13 @@ from auth import verify_password , create_token , CurrentUser
 
 app = FastAPI() 
 
-Base.metadata.create_all(bind=engine)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 @app.get("/health")
 def get_health():
