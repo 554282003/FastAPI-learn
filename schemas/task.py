@@ -9,3 +9,4 @@ class TaskCreate(BaseModel):
 
 class TaskResponse(TaskCreate):
     id: int
+    user_id: int
