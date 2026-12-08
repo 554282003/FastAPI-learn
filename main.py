@@ -133,10 +133,11 @@ def delete_task(task_id: int , currenuser: CurrentUser,db: Session = Depends(get
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Task not found"
         )
-    result = db.execute(select(Task).where((Task.user_id == currenuser.id)))
-    exist_user = result.scalars().first()
-    if not exist_user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED , detail="Unauthorized")
+    if task_exist.user_id != currenuser.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Unauthorized"
+        )
         
     db.delete(task_exist)
     db.commit()
