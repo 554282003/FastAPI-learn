@@ -8,6 +8,13 @@ from datetime import datetime , timedelta , timezone
 import jwt
 from typing import Annotated
 from fastapi.security import OAuth2PasswordBearer
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+Secretkey = os.environ["SECRET_KEY"]
+Algorithm = os.environ["Algorithm"]
 
 password_hash = PasswordHash.recommended()
 
@@ -27,13 +34,13 @@ def create_access_token(data: dict , expired_time: timedelta | None = None ) -> 
         expiry = datetime.now(timezone.utc) + timedelta(minutes=10)
     to_encode.update({"exp":expiry})
     encode_token = jwt.encode(
-        to_encode,"ABCDEFGHIJKL","HS256",
+        to_encode,Secretkey,Algorithm,
     )
     return encode_token
 
 def verify_access_token(token: str) -> dict | None:
     try:
-        payload = jwt.decode(token,"ABCDEFGHIJKL",["HS256"],options={"require":{"exp","sub"}})
+        payload = jwt.decode(token,Secretkey,Algorithm,options={"require":{"exp","sub"}})
         return payload.get("sub") 
     except jwt.ExpiredSignatureError:
         return None
