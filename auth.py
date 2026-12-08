@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 Secretkey = os.environ["SECRET_KEY"]
-Algorithm = os.environ["Algorithm"]
+Algorithm = os.environ["ALGORITHM"]
 
 password_hash = PasswordHash.recommended()
 
@@ -23,7 +23,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/get-access-token")
 def hash_password(password: str) -> str:
     return password_hash.hash(password)
 
-def verify_password(plainpassword: str , hashpassword: str) -> str:
+def verify_password(plainpassword: str , hashpassword: str) -> bool:
     return password_hash.verify(plainpassword,hashpassword)
 
 def create_access_token(data: dict , expired_time: timedelta | None = None ) -> str:
@@ -38,9 +38,9 @@ def create_access_token(data: dict , expired_time: timedelta | None = None ) -> 
     )
     return encode_token
 
-def verify_access_token(token: str) -> dict | None:
+def verify_access_token(token: str) -> str | None:
     try:
-        payload = jwt.decode(token,Secretkey,Algorithm,options={"require":{"exp","sub"}})
+        payload = jwt.decode(token,Secretkey,[Algorithm],options={"require":{"exp","sub"}})
         return payload.get("sub") 
     except jwt.ExpiredSignatureError:
         return None
